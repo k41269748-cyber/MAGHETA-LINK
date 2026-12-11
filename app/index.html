@@ -1,19 +1,70 @@
-if(!file)return alert('Выбери JSON-файл');
- const r=new FileReader();
- r.onload=()=>{
-  try{
-   const d=JSON.parse(r.result);
-   if(!d||!Array.isArray(d.entities)||!Array.isArray(d.nodes)||!Array.isArray(d.edges))throw Error();
-   state=d;persist();renderEntities();renderHome();renderGraph();alert('Импорт выполнен');
-  }catch(e){alert('Неверный формат файла')}
- };
- r.readAsText(file);
+
+function importJSON(file) {
+  if (!file) {
+    alert('Выбери JSON-файл');
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+
+      if (
+        !data ||
+        !Array.isArray(data.entities) ||
+        !Array.isArray(data.nodes) ||
+        !Array.isArray(data.edges)
+      ) {
+        throw new Error('Неверная структура JSON');
+      }
+
+      state = {
+        entities: data.entities,
+        nodes: data.nodes,
+        edges: data.edges
+      };
+
+      persist();
+      renderEntities();
+      renderHome();
+      renderGraph();
+
+      alert('Импорт выполнен');
+    } catch (error) {
+      console.error(error);
+      alert('Неверный формат файла');
+    }
+  };
+
+  reader.onerror = () => {
+    alert('Не удалось прочитать файл');
+  };
+
+  reader.readAsText(file);
 }
-function deleteAllData(){
- if(!confirm('Удалить все данные?'))return;
- state={entities:[],nodes:[],edges:[]};persist();renderEntities();renderHome();renderGraph();
+
+function deleteAllData() {
+  if (!confirm('Удалить все данные?')) return;
+
+  state = {
+    entities: [],
+    nodes: [],
+    edges: []
+  };
+
+  persist();
+  renderEntities();
+  renderHome();
+  renderGraph();
 }
-loadData();persist();renderEntities();renderHome();renderGraph();
+
+loadData();
+renderEntities();
+renderHome();
+renderGraph();
 </script>
 </body>
 </html>
+
