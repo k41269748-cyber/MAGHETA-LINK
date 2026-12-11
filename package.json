@@ -1,0 +1,27 @@
+{
+  "name": "magheta-link",
+  "version": "1.0.0",
+  "description": "MAGHETA LINK",
+  "main": "main.js",
+  "scripts": {
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.magheta.link",
+    "productName": "MAGHETA LINK",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
