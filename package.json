@@ -4,7 +4,7 @@
   "description": "MAGHETA LINK",
   "main": "main.js",
   "scripts": {
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win --publish never"
   },
   "devDependencies": {
     "electron": "^39.0.0",
