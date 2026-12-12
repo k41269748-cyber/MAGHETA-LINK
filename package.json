@@ -1,10 +1,11 @@
 {
   "name": "magheta-link",
-  "version": "1.0.0",
-  "description": "MAGHETA LINK",
+  "version": "3.0.0",
+  "description": "MAGHETA LINK 3.0 - OSINT Link Analysis",
   "main": "main.js",
   "scripts": {
-    "dist": "electron-builder --win --publish never"
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
   },
   "devDependencies": {
     "electron": "^39.0.0",
@@ -18,10 +19,21 @@
     },
     "files": [
       "main.js",
-      "app/**/*"
+      "preload.js",
+      "app/**/*",
+      "package.json"
     ],
     "win": {
-      "target": "nsis"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     }
   }
 }
