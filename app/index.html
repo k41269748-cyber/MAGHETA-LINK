@@ -1,73 +1,81 @@
-function importJSON(file) {
-  if (!file) {
-    alert('Выбери JSON-файл');
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-
-      if (
-        !data ||
-        typeof data !== 'object' ||
-        !Array.isArray(data.entities) ||
-        !Array.isArray(data.nodes) ||
-        !Array.isArray(data.edges)
-      ) {
-        throw new Error('Неверная структура JSON');
-      }
-
-      state = {
-        entities: data.entities,
-        nodes: data.nodes,
-        edges: data.edges
-      };
-
-      persist();
-      renderEntities();
-      renderHome();
-      renderGraph();
-
-      alert('Импорт выполнен успешно');
-
-    } catch (error) {
-      console.error('Ошибка импорта:', error);
-      alert('Неверный формат JSON-файла');
-    }
-  };
-
-  reader.onerror = () => {
-    alert('Не удалось прочитать файл');
-  };
-
-  reader.readAsText(file);
 }
-
-function deleteAllData() {
-  if (!confirm('Удалить все данные?')) {
-    return;
-  }
-
-  state = {
-    entities: [],
-    nodes: [],
-    edges: []
-  };
-
-  persist();
-  renderEntities();
-  renderHome();
-  renderGraph();
+function exportSVG(){
+ const parts=[`<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">`,
+ `<rect width="100%" height="100%" fill="#090a10"/>`];
+ const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
+ const minX=Math.min(0,...xs)-100,minY=Math.min(0,...ys)-100;
+ const maxX=Math.max(1400,...xs)+100,maxY=Math.max(900,...ys)+100;
+ const sx=x=>(x-minX)/(maxX-minX)*1300+50;
+ const sy=y=>(y-minY)/(maxY-minY)*800+50;
+ for(const e of edges){
+  const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to);
+  if(a&&b)parts.push(`<line x1="${sx(a.x)}" y1="${sy(a.y)}" x2="${sx(b.x)}" y2="${sy(b.y)}" stroke="#65568d" stroke-width="2"/>`);
+ }
+ for(const n of nodes){
+  const c=colors[n.type]||colors.note;
+  parts.push(`<circle cx="${sx(n.x)}" cy="${sy(n.y)}" r="19" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="2"/>`);
+  parts.push(`<text x="${sx(n.x)}" y="${sy(n.y)+39}" fill="#eee" text-anchor="middle" font-size="13">${escapeHTML(n.name)}</text>`);
+ }
+ parts.push('</svg>');
+ download('magheta-graph.svg',parts.join(''),'image/svg+xml');
 }
-
-// Запуск приложения
-loadData();
-renderEntities();
-renderHome();
-renderGraph();
+async function analyzeSelected(){
+ const n=nodes.find(x=>x.id===selected);
+ if(!n){toast('Сначала выберите объект');return}
+ if(!['domain','url'].includes(n.type)){toast('Автоанализ пока доступен для доменов и URL');return}
+ if(!window.magheta?.analyzeDomain){
+  toast('Сетевой модуль не подключён. Интерфейс работает локально.');
+  return;
+ }
+ try{
+  toast('Выполняется анализ...');
+  const result=await window.magheta.analyzeDomain(n.name);
+  let added=0;
+  for(const rec of result.records||[]){
+   const value=String(rec.value);
+   if(!value||nodes.some(x=>x.name===value))continue;
+   const type=rec.type==='A'||rec.type==='AAAA'?'ip':'note';
+   const child={id:uid(),name:value,type,description:'DNS '+rec.type,
+    x:n.x+Math.random()*220-110,y:n.y+Math.random()*220-110,
+    created:new Date().toLocaleString()};
+   nodes.push(child);edges.push({from:n.id,to:child.id,label:'DNS '+rec.type});added++;
+  }
+  for(const host of result.certificates||[]){
+   if(nodes.some(x=>x.name===host))continue;
+   const child={id:uid(),name:host,type:'domain',description:'Публичный сертификат',
+    x:n.x+Math.random()*240-120,y:n.y+Math.random()*240-120,
+    created:new Date().toLocaleString()};
+   nodes.push(child);edges.push({from:n.id,to:child.id,label:'сертификат'});added++;
+  }
+  changed();log('Анализ '+n.name+': добавлено '+added+' объектов');
+  toast('Анализ завершён: '+added+' новых объектов');
+ }catch(err){toast('Ошибка анализа: '+err.message)}
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeAdd();
+ if(e.key==='Delete'&&selected)deleteSelected();
+});
+loadProject();
+resize();
+if(!nodes.length){
+ const demo=[
+  ['example.com','domain',-100,-30],
+  ['192.0.2.10','ip',100,-120],
+  ['mail.example.com','domain',120,90],
+  ['Example Org','company',-120,150]
+ ];
+ nodes=demo.map(([name,type,x,y])=>({
+  id:uid(),name,type,x,y,description:'Демонстрационный объект',
+  created:new Date().toLocaleString()
+ }));
+ edges=[
+  {from:nodes[0].id,to:nodes[1].id,label:'пример DNS'},
+  {from:nodes[0].id,to:nodes[2].id,label:'поддомен'},
+  {from:nodes[0].id,to:nodes[3].id,label:'пример'}
+ ];
+ log('Загружен демонстрационный граф');
+ updateStats();renderList();fitGraph();draw();
+}
 </script>
 </body>
 </html>
