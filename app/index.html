@@ -1,4 +1,3 @@
-
 function importJSON(file) {
   if (!file) {
     alert('Выбери JSON-файл');
@@ -13,6 +12,7 @@ function importJSON(file) {
 
       if (
         !data ||
+        typeof data !== 'object' ||
         !Array.isArray(data.entities) ||
         !Array.isArray(data.nodes) ||
         !Array.isArray(data.edges)
@@ -31,10 +31,11 @@ function importJSON(file) {
       renderHome();
       renderGraph();
 
-      alert('Импорт выполнен');
+      alert('Импорт выполнен успешно');
+
     } catch (error) {
-      console.error(error);
-      alert('Неверный формат файла');
+      console.error('Ошибка импорта:', error);
+      alert('Неверный формат JSON-файла');
     }
   };
 
@@ -46,7 +47,9 @@ function importJSON(file) {
 }
 
 function deleteAllData() {
-  if (!confirm('Удалить все данные?')) return;
+  if (!confirm('Удалить все данные?')) {
+    return;
+  }
 
   state = {
     entities: [],
@@ -60,6 +63,7 @@ function deleteAllData() {
   renderGraph();
 }
 
+// Запуск приложения
 loadData();
 renderEntities();
 renderHome();
