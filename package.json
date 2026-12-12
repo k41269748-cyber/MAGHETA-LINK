@@ -1,11 +1,14 @@
 {
   "name": "magheta-link",
   "version": "3.0.0",
-  "description": "MAGHETA LINK 3.0",
+  "description": "MAGHETA LINK - OSINT Graph Analysis",
   "main": "main.js",
+  "author": "MAGHETA",
+  "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win --x64"
+    "dist": "electron-builder --win nsis",
+    "pack": "electron-builder --dir"
   },
   "devDependencies": {
     "electron": "^39.0.0",
@@ -33,7 +36,9 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     }
   }
 }
